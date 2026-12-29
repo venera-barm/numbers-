@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#79c9f3">
+<title>Домики чисел — состав числа от 0 до 5</title>
+<style>
+:root{--blue:#238ee5;--green:#55b85d;--yellow:#f4b82e;--ink:#244b72;--cream:#fff8e9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink);background:linear-gradient(#8ed7fa 0 42%,#e4f6d7 42% 100%);display:flex;justify-content:center;padding:18px}
+.wrap{width:min(100%,650px);align-self:center}
+.game{background:#fffdf8;border:5px solid #fff;border-radius:28px;box-shadow:0 10px 0 #d4e7ed,0 18px 35px #39799a35;overflow:hidden}
+.sky{padding:20px 18px 12px;text-align:center;background:linear-gradient(#9cddfb,#d8f3ff)}
+h1{font-size:clamp(28px,7vw,42px);margin:0;color:#e65d37;text-shadow:0 3px #fff}
+.sub{font-weight:700;margin:5px 0 0;color:#326b9b}
+.houses{display:flex;justify-content:center;gap:7px;margin-top:15px;flex-wrap:wrap}
+.house-dot{background:#fff;border:2px solid #b7dff0;border-radius:12px;padding:6px 11px;font-weight:900;color:#3274b2}
+main{padding:18px}
+.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800;margin-bottom:12px}
+.pill{background:#fff1c9;border-radius:99px;padding:8px 12px;color:#986a12}
+.scene{background:var(--cream);border:2px solid #f1d7a9;border-radius:22px;padding:18px 14px}
+.roof{width:min(80%,300px);margin:0 auto -2px;height:34px;background:#e76a3b;clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 2px 0 #b84c2c)}
+.house{max-width:420px;margin:auto;background:#fffdf8;border:5px solid #e8c99c;border-radius:18px 18px 12px 12px;padding:13px 12px 15px;text-align:center;box-shadow:0 5px 0 #d9b985}
+.total{display:inline-grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#fff;border:3px solid #f0d9b2;color:#e65d37;font-size:45px;font-weight:900;margin-bottom:10px}
+.equation{background:white;border:3px solid #e9d4b4;border-radius:18px;padding:13px 8px;font-size:clamp(32px,9vw,54px);font-weight:900;color:#20589a;letter-spacing:2px}
+.missing{color:#e65d37}
+.prompt{font-weight:800;margin:14px 0 12px}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.answer{border:0;border-radius:18px;padding:15px 5px;color:white;font-size:clamp(30px,8vw,44px);font-weight:900;cursor:pointer;box-shadow:0 5px 0 #0002;transition:transform .08s,filter .15s}
+.answer:active{transform:translateY(3px);box-shadow:0 2px 0 #0002}
+.answer:nth-child(1){background:var(--blue)}.answer:nth-child(2){background:var(--green)}.answer:nth-child(3){background:var(--yellow)}
+.answer:disabled{cursor:default;filter:saturate(.65);opacity:.8}
+.answer.correct{outline:5px solid #267e42;opacity:1;filter:none}
+.answer.wrong{outline:5px solid #d94d43;opacity:1;filter:none}
+.feedback{min-height:48px;margin-top:14px;padding:12px;border-radius:14px;background:#fff;text-align:center;font-weight:800;line-height:1.35}
+.feedback.good{color:#238447}.feedback.try{color:#c45a39}
+.actions{display:flex;gap:10px;margin-top:14px}
+button.next,button.restart{border:0;border-radius:14px;padding:13px 16px;font-size:17px;font-weight:900;cursor:pointer}
+.next{flex:1;background:#287fc1;color:white}.restart{background:#eaf4fb;color:#286b9f}
+.next:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:9px;background:#e7edf0;border-radius:99px;overflow:hidden;margin-top:16px}
+.bar{height:100%;background:#39a5df;width:0;transition:width .2s}
+.result{text-align:center;padding:24px 12px}
+.result .trophy{font-size:64px}.result h2{font-size:32px;color:#e65d37;margin:8px}
+.result .score{font-size:42px;font-weight:900;color:#d18c22}
+footer{text-align:center;font-size:12px;color:#527d9d;padding:0 10px 14px}
+@media(max-width:420px){body{padding:9px}.game{border-width:3px;border-radius:22px}main{padding:12px}.scene{padding:13px 9px}.house{padding:10px 8px}.actions{flex-direction:column}.restart{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="game">
+  <header class="sky">
+   <h1>🏡 Домики чисел</h1>
+   <p class="sub">Помоги числам найти друг друга!</p>
+   <div class="houses"><span class="house-dot">0</span><span class="house-dot">1</span><span class="house-dot">2</span><span class="house-dot">3</span><span class="house-dot">4</span><span class="house-dot">5</span></div>
+  </header>
+  <main id="main">
+   <div class="topline"><span id="progressText">Задание 1 из 10</span><span class="pill">⭐ <span id="score">0</span></span></div>
+   <section class="scene">
+    <div class="roof"></div>
+    <div class="house">
+     <div class="total" id="total">4</div>
+     <div class="equation"><span id="first">3</span> + <span class="missing">?</span> = <span id="sum">4</span></div>
+    </div>
+    <div class="prompt">Какое число спряталось?</div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback" aria-live="polite">Выбери правильный ответ 👇</div>
+    <div class="actions"><button class="next" id="next" disabled>Следующее задание →</button><button class="restart" id="restart">↻ Начать заново</button></div>
+   </section>
+   <div class="progress"><div class="bar" id="bar"></div></div>
+  </main>
+  <footer>Игра для малышей · Состав числа от 0 до 5</footer>
+ </div>
+</div>
+<script>
+const TOTAL=10;
+let tasks=[],index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function makeTasks(){
+ const pairs=[];
+ for(let total=0;total<=5;total++) for(let first=0;first<=total;first++) pairs.push({first,total,answer:total-first});
+ return shuffle(pairs).slice(0,TOTAL);
+}
+function start(){tasks=makeTasks();index=0;score=0;answered=false;$('main').innerHTML=`
+<div class="topline"><span id="progressText">Задание 1 из ${TOTAL}</span><span class="pill">⭐ <span id="score">0</span></span></div>
+<section class="scene"><div class="roof"></div><div class="house"><div class="total" id="total"></div><div class="equation"><span id="first"></span> + <span class="missing">?</span> = <span id="sum"></span></div></div>
+<div class="prompt">Какое число спряталось?</div><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite">Выбери правильный ответ 👇</div>
+<div class="actions"><button class="next" id="next" disabled>Следующее задание →</button><button class="restart" id="restart">↻ Начать заново</button></div></section><div class="progress"><div class="bar" id="bar"></div></div>`;render();$('restart').onclick=start;}
+function render(){
+ const q=tasks[index];answered=false;
+ $('progressText').textContent=`Задание ${index+1} из ${TOTAL}`;$('score').textContent=score;
+ $('total').textContent=q.total;$('first').textContent=q.first;$('sum').textContent=q.total;
+ $('feedback').className='feedback';$('feedback').textContent='Выбери правильный ответ 👇';$('next').disabled=true;
+ $('bar').style.width=`${index/TOTAL*100}%`;
+ const options=shuffle([...new Set([q.answer,...shuffle([0,1,2,3,4,5].filter(n=>n!==q.answer)).slice(0,2)])]);
+ $('answers').innerHTML='';
+ options.forEach((n,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=n;b.setAttribute('aria-label',`Ответ ${n}`);b.onclick=()=>choose(n,b);$('answers').appendChild(b)});
+ $('next').textContent=index===TOTAL-1?'Посмотреть результат 🏆':'Следующее задание →';
+ $('next').onclick=advance;
+}
+function choose(n,button){
+ if(answered)return;answered=true;
+ const q=tasks[index],buttons=[...document.querySelectorAll('.answer')];
+ buttons.forEach(b=>{b.disabled=true;if(Number(b.textContent)===q.answer)b.classList.add('correct')});
+ if(n===q.answer){score++;$('score').textContent=score;$('feedback').className='feedback good';$('feedback').textContent='🎉 Ура! Правильно! Ты молодец!'}
+ else{$('feedback').className='feedback try';$('feedback').textContent=`Почти! Правильный ответ — ${q.answer}. Давай дальше!`;button.classList.add('wrong')}
+ $('next').disabled=false;
+}
+function advance(){if(index<TOTAL-1){index++;render()}else finish()}
+function finish(){
+ $('main').innerHTML=`<section class="result"><div class="trophy">🏆</div><h2>Молодец!</h2><p>Ты прошёл все домики!</p><div class="score">${score} из ${TOTAL}</div><p>${score===TOTAL?'Все ответы правильные! Великолепно!':'Отличная работа! Попробуй ещё раз и собери все звёздочки!'}</p><button class="next" id="again">🔄 Играть снова</button></section>`;
+ $('again').onclick=start;
+}
+$('restart').onclick=start;
+start();
+</script>
+</body>
+</html>
